@@ -4,8 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vinuth Gamage portfolio</title>
-<meta name="claude:search" content="A personal portfolio website for an electrical and computer systems engineering student, with experience, skills, leadership, contact details and project cards that open into detailed project pages with key figures, step diagrams, plots, schematics and highlighted code. Dark, bold design with an electric-blue engineering schematic. Includes a form that writes new project entries. Also known as a personal site, online CV or engineering portfolio.">
-<script src="projects.js"></script>
+<meta name="claude:search" content="A personal portfolio website for an electrical and computer systems engineering student, with experience, skills, leadership, contact details and project cards that open into detailed project pages with key figures, step diagrams, plots, schematics and highlighted code. Dark, bold design with an electric-blue engineering schematic. All content comes from data files edited through a form-based admin panel. Also known as a personal site, online CV or engineering portfolio.">
+<!--
+  You don't need to edit this file. All the words, projects and images on the
+  site come from content/profile.json, content/projects.json and media/,
+  which you edit through the admin panel at https://app.pagescms.org
+-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -23,7 +27,8 @@ p{margin:0}
 .wrap{max-width:1240px;margin:0 auto}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid var(--ink);background:none;color:var(--ink);font:600 16px Inter,sans-serif;text-decoration:none;cursor:pointer}
 .btn.solid{background:var(--coral);border-color:var(--coral);color:#140603}
-.btn:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.oops{background:var(--coral);color:#140603;padding:12px max(5vw,16px);font-weight:600}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -31,7 +36,7 @@ p{margin:0}
 
 <style>
 nav{position:sticky;top:0;z-index:10;background:rgba(12,14,19,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;gap:20px;min-height:64px;padding-inline:max(5vw,16px)}
+nav .wrap{display:flex;align-items:center;gap:20px;min-height:64px;padding-inline:max(5vw,16px);max-width:none}
 nav .logo{font:700 20px "Space Grotesk",sans-serif;text-decoration:none;flex:none}
 nav .logo b{color:var(--coral)}
 nav .scroll{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
@@ -39,8 +44,8 @@ nav .scroll a{flex:none;padding:10px 12px;color:var(--mute);text-decoration:none
 nav .scroll a:hover{color:var(--ink)}
 </style>
 <nav aria-label="Main">
-  <div class="wrap" style="max-width:none">
-    <a class="logo" href="#top">VG<b>.</b></a>
+  <div class="wrap">
+    <a class="logo" href="#top"><span id="initials">VG</span><b>.</b></a>
     <div class="scroll">
       <a href="#projects">Projects</a>
       <a href="#experience">Experience</a>
@@ -50,13 +55,14 @@ nav .scroll a:hover{color:var(--ink)}
     </div>
   </div>
 </nav>
+<div class="oops" id="oops" hidden></div>
 
 <main id="home">
 <style>
-.hero{background:var(--blue);background:linear-gradient(160deg,#2f63ff 0%,#1d44c9 100%);position:relative;overflow:hidden}
+.hero{background:linear-gradient(160deg,#2f63ff 0%,#1d44c9 100%)}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
-.hero .role{font-weight:600;color:#dfe7ff;margin-bottom:14px}
-.hero h1{font-size:clamp(46px,8vw,96px);letter-spacing:-.02em;margin-bottom:22px}
+.hero .role{font-weight:600;color:#dfe7ff;margin-bottom:14px;min-height:1.6em}
+.hero h1{font-size:clamp(46px,8vw,96px);letter-spacing:-.02em;margin-bottom:22px;min-height:1em}
 .hero p.lead{font-size:clamp(17px,1.6vw,19px);max-width:34em;color:#eef2ff;margin-bottom:28px}
 .hero .ctas{display:flex;flex-wrap:wrap;gap:12px}
 .hero .btn:not(.solid){border-color:#fff;color:#fff}
@@ -67,14 +73,14 @@ nav .scroll a:hover{color:var(--ink)}
 <header class="hero band" id="top">
   <div class="wrap">
     <div>
-      <p class="role">Electrical &amp; Computer Systems Engineering · Monash University</p>
-      <h1>Vinuth Gamage</h1>
-      <p class="lead">Third-year Electrical and Computer Systems Engineering student at Monash University, working where hardware meets software: circuit design and prototyping, embedded programming, and clear technical documentation. I bring reliability, strong teamwork and a practical approach to solving problems.</p>
+      <p class="role" id="role"></p>
+      <h1 id="name"></h1>
+      <p class="lead" id="intro"></p>
       <div class="ctas">
         <a class="btn solid" href="#projects">See my projects</a>
         <a class="btn" href="#contact">Get in touch</a>
       </div>
-      <div class="meta"><span>Melbourne, VIC</span><span>B.Eng (Hons), 2024 – present</span><span>Open to internships</span></div>
+      <div class="meta" id="facts"></div>
     </div>
     <svg viewBox="0 0 580 440" role="img" aria-label="Schematic: a 5 V to 3.3 V regulator powers a microcontroller with decoupling; its PWM output goes through a 1 kilohm, 1 microfarad RC low-pass filter, and an oscilloscope shows the PWM square wave and the smoothed output">
       <defs><pattern id="gp" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#3c66e6" stroke-width="1"/></pattern></defs>
@@ -110,10 +116,8 @@ nav .scroll a:hover{color:var(--ink)}
   </div>
 </header>
 
-
 <style>
-#projects .head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:28px}
-#projects h2{margin:0}
+#projects h2{margin-bottom:28px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:24px}
 .card{background:var(--bg2);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:transform .2s,border-color .2s}
 .card:hover{transform:translateY(-4px);border-color:var(--blue)}
@@ -125,65 +129,37 @@ nav .scroll a:hover{color:var(--ink)}
 .card .sum{color:#cdd3e0}
 .card .go{margin-top:auto;padding-top:8px;color:var(--sky);font-weight:600}
 .empty{color:var(--mute)}
-#addBtn[hidden]{display:none}
 </style>
 <section class="band" id="projects">
   <div class="wrap">
-    <div class="head">
-      <h2>Projects</h2>
-      <button class="btn" id="addBtn" type="button" hidden>+ Add a project</button>
-    </div>
-    <div class="grid" id="grid"></div>
+    <h2>Projects</h2>
+    <div class="grid" id="grid"><p class="empty">Loading projects…</p></div>
   </div>
 </section>
 
 <style>
+#experience{background:var(--bg2);border-block:1px solid var(--line)}
 .two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,5vw,72px)}
 .tl{list-style:none;margin:0;padding:0;display:grid;gap:28px}
 .tl>li{display:grid;grid-template-columns:14px minmax(0,1fr);gap:18px}
 .tl>li::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--coral);margin-top:6px;box-shadow:0 0 0 5px #2a1510}
-.tl h3{font-size:22px}
-.tl .at{color:var(--mute);margin:4px 0 10px;font-size:15px}
-.tl ul{margin:0;padding-left:18px;color:#cdd3e0;display:grid;gap:6px}
-.edu{background:var(--blue);background:linear-gradient(160deg,#2f63ff,#1d44c9);border-radius:20px;padding:28px;color:#fff;align-self:start}
+.tl h3,.lead3 h3{font-size:22px}
+.at{color:var(--mute);margin:4px 0 10px!important;font-size:15px}
+.tl ul,.lead3 ul{margin:0;padding-left:18px;color:#cdd3e0;display:grid;gap:6px}
+.edu{background:linear-gradient(160deg,#2f63ff,#1d44c9);border-radius:20px;padding:28px;color:#fff;align-self:start}
 .edu .lbl{color:#dfe7ff;font-weight:600;margin-bottom:12px}
 .edu h3{font-size:clamp(26px,3vw,34px);margin-bottom:10px}
 .edu p{color:#eef2ff}
 .edu .yr{margin-top:18px;font:700 22px "Space Grotesk",sans-serif}
 @media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
 </style>
-<section class="band" id="experience" style="background:var(--bg2);border-block:1px solid var(--line)">
+<section class="band" id="experience">
   <div class="wrap two">
     <div>
       <h2>Experience</h2>
-      <ul class="tl">
-        <li><div>
-          <h3>Service Team Member</h3>
-          <p class="at">Coles · Melbourne, VIC · Feb 2025 – present</p>
-          <ul>
-            <li>Maintain store presentation and cleanliness standards across the shop floor and external areas.</li>
-            <li>Keep the carpark safe and accessible during peak trade by collecting and returning trolleys.</li>
-            <li>Work to time-sensitive targets while assisting customers and supporting other departments.</li>
-            <li>Balance consistent weekly shifts alongside full-time engineering studies.</li>
-          </ul>
-        </div></li>
-        <li><div>
-          <h3>Junior Executive</h3>
-          <p class="at">Super Neat Technology (Pvt) Ltd · Sri Lanka · Dec 2023 – Apr 2024</p>
-          <ul>
-            <li>Prepared engineering tenders and completed supplier registration documentation.</li>
-            <li>Attended site visits with senior engineers to support project delivery.</li>
-            <li>Supervised assistant trainers and coordinated day-to-day team tasks.</li>
-          </ul>
-        </div></li>
-      </ul>
+      <ul class="tl" id="jobs"></ul>
     </div>
-    <div class="edu">
-      <p class="lbl">Education</p>
-      <h3>Bachelor of Engineering (Honours)</h3>
-      <p>Electrical &amp; Computer Systems Engineering<br>Monash University, Clayton VIC</p>
-      <p class="yr">July 2024 – present</p>
-    </div>
+    <div class="edu" id="edu"></div>
   </div>
 </section>
 
@@ -202,68 +178,21 @@ nav .scroll a:hover{color:var(--ink)}
   <div class="wrap">
     <h2>Skills</h2>
     <div class="skills">
-      <div>
-        <h3>Software and tools</h3>
-        <div class="tools">
-          <div>C / C++<span>Embedded firmware (STM32)</span></div>
-          <div>Python<span>Scripting and data analysis</span></div>
-          <div>MATLAB<span>Analysis and modelling</span></div>
-          <div>LTspice<span>Circuit simulation</span></div>
-          <div>Lab instruments<span>Oscilloscope, DMM, soldering</span></div>
-          <div>AutoCAD<span>Technical drawing</span></div>
-          <div>MS Office<span>Reports and documentation</span></div>
-          <div>Adobe Suite<span>Visual communication</span></div>
-        </div>
-      </div>
-      <div>
-        <h3>How I work</h3>
-        <div class="comp">
-          <span class="k">Circuit design and prototyping</span>
-          <span class="k">Technical reporting</span>
-          <span>Data-driven problem solving</span>
-          <span>Critical thinking and decision making</span>
-          <span>Teamwork and collaboration</span>
-          <span>Strong interpersonal skills</span>
-          <span>Organisation and time management</span>
-        </div>
-      </div>
+      <div><h3>Software and tools</h3><div class="tools" id="tools"></div></div>
+      <div><h3>How I work</h3><div class="comp" id="strengths"></div></div>
     </div>
   </div>
 </section>
 
 <style>
 #leadership{background:var(--bg2);border-block:1px solid var(--line)}
-.lead3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.lead3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px}
 .lead3 article{border-top:3px solid var(--coral);padding-top:18px}
-.lead3 h3{font-size:22px}
-.lead3 .at{color:var(--mute);margin:4px 0 10px;font-size:15px}
-.lead3 ul{margin:0;padding-left:18px;color:#cdd3e0;display:grid;gap:6px}
-@media(max-width:820px){.lead3{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band" id="leadership">
   <div class="wrap">
     <h2>Leadership and activities</h2>
-    <div class="lead3">
-      <article>
-        <h3>Peer Mentor, FaME</h3>
-        <p class="at">Monash University · 2026</p>
-        <ul>
-          <li>Mentored first-year Engineering students.</li>
-          <li>Logged about 40 hours of engagement across both programs.</li>
-          <li>Attended the Access, Inclusion and Success Student Leaders Conference.</li>
-        </ul>
-      </article>
-      <article>
-        <h3>Vice President, College Media Unit</h3>
-        <p class="at">Wesley College, Colombo</p>
-        <ul><li>Led the media team and coordinated coverage of college events.</li></ul>
-      </article>
-      <article>
-        <h3>Sport and societies</h3>
-        <p class="at">Wesley College, Colombo</p>
-        <ul><li>Rugby and swimming.</li><li>Member of the College Science Society.</li></ul>
-      </article>
-    </div>
+    <div class="lead3" id="lead"></div>
   </div>
 </section>
 
@@ -272,23 +201,15 @@ nav .scroll a:hover{color:var(--ink)}
 .contact .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:end}
 .contact h2{font-size:clamp(36px,6vw,72px);margin-bottom:16px}
 .contact p{font-size:18px;max-width:30em}
-.contact .links{display:grid;gap:12px}
-.contact .links a,.contact .links button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:12px 20px;border-radius:14px;background:#140603;color:#fff;text-decoration:none;font:600 16px Inter,sans-serif;border:0;cursor:pointer;text-align:left}
-.contact .links span{color:#ffb4a3;font-weight:500;overflow-wrap:anywhere}
-footer{padding:24px max(5vw,16px);color:var(--mute);font-size:14px;text-align:center}
+.links{display:grid;gap:12px}
+.links a,.links button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:12px 20px;border-radius:14px;background:#140603;color:#fff;text-decoration:none;font:600 16px Inter,sans-serif;border:0;cursor:pointer;text-align:left;width:100%}
+.links span{color:#ffb4a3;font-weight:500;overflow-wrap:anywhere}
 @media(max-width:820px){.contact .wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="contact band" id="contact">
   <div class="wrap">
-    <div>
-      <h2>Let's talk</h2>
-      <p>I'm looking for engineering internships and vacation roles in embedded systems, electronics and power. The fastest way to reach me is email.</p>
-    </div>
-    <div class="links">
-      <a href="mailto:vinuthgamage@gmail.com">Email <span>vinuthgamage@gmail.com</span></a>
-      <button type="button" id="copyEmail">Copy email address <span id="copyEmailMsg">Copy</span></button>
-      <a href="https://www.linkedin.com/in/vinuth-gamage-a60462275" target="_blank" rel="noopener">LinkedIn <span>vinuth-gamage</span></a>
-    </div>
+    <div><h2 id="cHead"></h2><p id="cText"></p></div>
+    <div class="links" id="cLinks"></div>
   </div>
 </section>
 </main>
@@ -325,100 +246,18 @@ figcaption,.cap{color:var(--mute)!important;font-size:15px!important;margin-top:
 .code .bar button{min-height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}
 .code pre{margin:0;padding:16px;overflow:auto;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;max-height:560px}
 .code pre code.hljs{background:none;padding:0}
-.hint{border:2px dashed var(--line);border-radius:16px;padding:22px;color:var(--mute)}
-.hint b{color:var(--ink)}
 .pn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;border-top:1px solid var(--line);padding-top:28px}
 .pn a{display:block;padding:18px;border-radius:14px;background:var(--bg2);border:1px solid var(--line);text-decoration:none}
 .pn a:hover{border-color:var(--blue)}
 .pn a span{display:block;color:var(--mute);font-size:14px}
 .pn a b{font:700 19px "Space Grotesk",sans-serif}
 .pn a.next{text-align:right;grid-column:2}
-.draftbar{background:var(--coral);color:#140603;padding:10px max(5vw,16px);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;font-weight:600}
-.draftbar a{color:#140603}
 @media(max-width:820px){#detail .top .wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.pn{grid-template-columns:minmax(0,1fr)}.pn a.next{grid-column:1}}
+footer{padding:24px max(5vw,16px);color:var(--mute);font-size:14px;text-align:center}
 </style>
 <article id="detail" hidden></article>
-
-<style>
-.add{position:fixed;inset:0;z-index:50;background:rgba(5,6,10,.75);display:none;overflow:auto;padding:max(3vw,12px)}
-.add.open{display:block}
-.add .panel{max-width:1160px;margin:0 auto;background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,32px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px}
-.add h2{font-size:30px;margin-bottom:6px}
-.add h3{font-size:20px;margin:26px 0 4px}
-.add .note{color:var(--mute);font-size:15px;margin-bottom:6px}
-.add label{display:block;font-weight:600;font-size:15px;margin:14px 0 0}
-.add label small{font-weight:400;color:var(--mute)}
-.add input,.add textarea,.add select{display:block;width:100%;margin-top:6px;font:16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
-.add textarea{min-height:100px;resize:vertical}
-.add textarea.mono{font-family:ui-monospace,Menlo,Consolas,monospace;min-height:160px;white-space:pre;tab-size:4}
-.add .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.add fieldset{border:1px solid var(--line);border-radius:14px;padding:6px 16px 16px;margin:14px 0 0}
-.add legend{padding:0 6px;font-weight:700;color:var(--sky)}
-.add .secbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.add .secbtns button,.add .rm{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer}
-.add .secbtns button:hover{border-color:var(--sky)}
-.add .rm{float:right;margin-top:6px;min-height:36px;color:var(--mute)}
-.add #preview{pointer-events:none}
-.add pre{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;line-height:1.5;max-height:300px;overflow:auto;color:#cdd3e0;white-space:pre;margin:0}
-.add .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
-.add .status{color:var(--sky);font-size:15px}
-.add ol{color:#cdd3e0;padding-left:20px;margin:16px 0 0;font-size:15px;display:grid;gap:6px}
-.add .side{align-self:start;position:sticky;top:0}
-@media(max-width:900px){.add .panel{grid-template-columns:minmax(0,1fr)}.add .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.add .side{position:static}}
-</style>
-<div class="add" id="add" role="dialog" aria-modal="true" aria-labelledby="addTitle">
-  <div class="panel">
-    <form id="form" autocomplete="off">
-      <h2 id="addTitle">Add a project</h2>
-      <p class="note">Fill this in and the card and page build as you type. Nothing is saved here: copy the finished block into your project list, or send it to Claude.</p>
-      <h3>The basics</h3>
-      <label for="f-title">Project name<input id="f-title" placeholder="Line-following robot"></label>
-      <div class="row">
-        <label for="f-unit">Unit code <small>optional</small><input id="f-unit" placeholder="ECE3091"></label>
-        <label for="f-year">Year<input id="f-year" placeholder="2027"></label>
-        <label for="f-team">Type<select id="f-team"><option>Team project</option><option>Individual project</option><option>Personal project</option><option>Hackathon</option><option>Internship</option></select></label>
-      </div>
-      <label for="f-where">Where<input id="f-where" value="Monash University"></label>
-      <label for="f-summary">One-line summary<input id="f-summary" placeholder="What it is and why it's interesting, in one sentence."></label>
-      <div class="row">
-        <label for="f-cover">Card drawing<select id="f-cover"><option value="chip">Chip</option><option value="wave">Waveform</option><option value="power">Power</option><option value="signal">Signal</option><option value="robot">Robot</option><option value="code">Code</option></select></label>
-        <label for="f-link" style="grid-column:span 2">Link <small>optional, https://</small><input id="f-link" type="url" placeholder="https://github.com/…"></label>
-      </div>
-      <label for="f-image">Cover photo <small>optional, replaces the drawing</small><input id="f-image" type="file" accept="image/png,image/jpeg,image/webp"></label>
-      <h3>Project page</h3>
-      <label for="f-specs">Key figures <small>one per line: value | what it is</small><textarea id="f-specs" placeholder="0.5 m/s | top tracking speed&#10;3 | IR line sensors"></textarea></label>
-      <label for="f-points">What I did <small>one point per line, optional</small><textarea id="f-points" placeholder="Designed a PID controller on an STM32 to follow the line.&#10;Tuned the gains from logged sensor data in MATLAB."></textarea></label>
-      <div id="secs"></div>
-      <p class="note" style="margin-top:16px">Add plots, code, schematics and more:</p>
-      <div class="secbtns" id="secbtns">
-        <button type="button" data-add="image">+ Plot, schematic or photo</button>
-        <button type="button" data-add="code">+ Code</button>
-        <button type="button" data-add="steps">+ Steps diagram</button>
-        <button type="button" data-add="text">+ Text</button>
-      </div>
-    </form>
-    <div class="side">
-      <h2 style="font-size:22px;margin-bottom:14px">Card preview</h2>
-      <div id="preview"></div>
-      <div class="acts"><button class="btn" type="button" id="pagePrev">Preview the full page</button></div>
-      <h2 style="font-size:22px;margin:24px 0 10px">Your project block</h2>
-      <pre id="code"></pre>
-      <div class="acts">
-        <button class="btn solid" type="button" id="copy">Copy block</button>
-        <button class="btn" type="button" id="close">Close</button>
-        <span class="status" id="status" role="status"></span>
-      </div>
-      <ol>
-        <li>Open <code>projects.js</code> and paste the block on the line right after <code>const PROJECTS = [</code>.</li>
-        <li>Upload your images into the folder <code>projects/<span id="idHint">your-project</span>/</code>. <span id="files"></span></li>
-        <li>Save (on GitHub: Commit changes). The site updates in about a minute.</li>
-      </ol>
-    </div>
-  </div>
-</div>
-
-<footer>© 2026 Vinuth Gamage · References available on request</footer>
+<footer id="foot"></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/matlab.min.js"></script>
@@ -426,14 +265,15 @@ figcaption,.cap{color:var(--mute)!important;font-size:15px!important;margin-top:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/vhdl.min.js"></script>
 <script>
 {
+const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const arr = a => Array.isArray(a) ? a : [];
 const safeUrl = u => /^https:\/\//i.test(u || '') ? u : '';
-const safeSrc = u => { u = String(u || '').trim(); return /^(javascript|vbscript|data:(?!image\/))/i.test(u) ? '' : u; };
-const slug = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
-const PROJ = (typeof PROJECTS !== "undefined" && Array.isArray(PROJECTS)) ? PROJECTS : null;
-const BASE_TITLE = document.title;
+/* images saved by the admin panel look like /media/plot.png: make them relative so they work anywhere */
+const img = u => { u = String(u || '').trim(); if (/^(javascript|vbscript|data:(?!image\/))/i.test(u)) return ''; return /^\/(?!\/)/.test(u) ? u.slice(1) : u; };
+const pair = (x, a, b) => Array.isArray(x) ? x : [x?.[a], x?.[b]];
 const LANGS = {c:'C', cpp:'C++', python:'Python', matlab:'MATLAB', verilog:'Verilog', vhdl:'VHDL', javascript:'JavaScript', bash:'Shell', plaintext:'Text'};
-let isOwner = false, draft = null;
+let PROJ = [], BASE_TITLE = document.title;
 
 const COVERS = {
   wave: `<path d="M0 90 C40 30,80 30,120 90 S200 150,240 90 S320 30,360 90 S440 150,480 90 S560 30,600 90 S680 150,720 90" fill="none" stroke="#9db6ff" stroke-width="5"/><path d="M0 90 C40 55,80 55,120 90 S200 125,240 90 S320 55,360 90 S440 125,480 90 S560 55,600 90 S680 125,720 90" fill="none" stroke="#ff5b3a" stroke-width="6"/>`,
@@ -443,80 +283,92 @@ const COVERS = {
   robot: `<rect x="270" y="40" width="180" height="90" rx="18" fill="#0c0e13"/><circle cx="320" cy="85" r="14" fill="#ff5b3a"/><circle cx="400" cy="85" r="14" fill="#ff5b3a"/><circle cx="300" cy="145" r="22" fill="#c9ced8"/><circle cx="420" cy="145" r="22" fill="#c9ced8"/><path d="M0 170 H720" stroke="#9db6ff" stroke-width="6"/><path d="M360 40 V14" stroke="#c9ced8" stroke-width="4"/><circle cx="360" cy="12" r="6" fill="#ff5b3a"/>`,
   code: `<g font-family="ui-monospace,monospace" font-size="22" font-weight="600"><text x="60" y="60" fill="#9db6ff">while (1) {</text><text x="100" y="96" fill="#ff8a70">sample = ADC_Read();</text><text x="100" y="132" fill="#dfe7ff">UART_Send(filter(sample));</text><text x="60" y="166" fill="#9db6ff">}</text></g>`
 };
-const cover = p => safeSrc(p.image)
-  ? `<img class="cover" src="${esc(safeSrc(p.image))}" alt="">`
+
+/* ---------- profile ---------- */
+const renderProfile = P => {
+  $('role').textContent = P.role || '';
+  $('name').textContent = P.name || '';
+  $('intro').textContent = P.intro || '';
+  $('facts').innerHTML = arr(P.facts).map(f => `<span>${esc(f)}</span>`).join('');
+  $('initials').textContent = String(P.name || 'VG').split(/\s+/).map(w => w[0] || '').join('').slice(0, 3).toUpperCase();
+  if (P.name) BASE_TITLE = document.title = `${P.name} portfolio`;
+  const ul = pts => arr(pts).length ? `<ul>${arr(pts).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  $('jobs').innerHTML = arr(P.experience).map(j => `<li><div><h3>${esc(j.title)}</h3><p class="at">${esc([j.org, j.place, j.dates].filter(Boolean).join(' · '))}</p>${ul(j.points)}</div></li>`).join('');
+  const e = P.education || {};
+  $('edu').innerHTML = `<p class="lbl">Education</p><h3>${esc(e.degree)}</h3><p>${esc(e.field)}<br>${esc(e.school)}</p><p class="yr">${esc(e.dates)}</p>`;
+  $('tools').innerHTML = arr(P.tools).map(t => `<div>${esc(t.name)}${t.detail ? `<span>${esc(t.detail)}</span>` : ''}</div>`).join('');
+  $('strengths').innerHTML = arr(P.strengths).map(s => `<span${s.highlight ? ' class="k"' : ''}>${esc(s.name)}</span>`).join('');
+  $('lead').innerHTML = arr(P.leadership).map(l => `<article><h3>${esc(l.title)}</h3><p class="at">${esc([l.org, l.dates].filter(Boolean).join(' · '))}</p>${ul(l.points)}</article>`).join('');
+  const c = P.contact || {};
+  $('cHead').textContent = c.heading || 'Get in touch';
+  $('cText').textContent = c.text || '';
+  const li = safeUrl(c.linkedin);
+  $('cLinks').innerHTML = (c.email ? `<a href="mailto:${esc(c.email)}">Email <span>${esc(c.email)}</span></a><button type="button" id="copyEmail">Copy email address <span>Copy</span></button>` : '')
+    + (li ? `<a href="${esc(li)}" target="_blank" rel="noopener">LinkedIn <span>${esc(c.linkedin_label || 'Profile')}</span></a>` : '');
+  const cb = $('copyEmail');
+  if (cb) cb.addEventListener('click', async () => {
+    const m = cb.querySelector('span');
+    try { await navigator.clipboard.writeText(c.email); m.textContent = 'Copied'; } catch { m.textContent = c.email; }
+  });
+  $('foot').textContent = `© ${new Date().getFullYear()} ${P.name || ''}${P.footer ? ' · ' + P.footer : ''}`;
+};
+
+/* ---------- projects ---------- */
+const cover = p => img(p.image)
+  ? `<img class="cover" src="${esc(img(p.image))}" alt="">`
   : `<svg class="cover" viewBox="0 0 720 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${COVERS[p.cover] || COVERS.chip}</svg>`;
 const kicker = p => `<p class="kicker">${p.unit ? `<b>${esc(p.unit)}</b>` : ''}<span>${esc([p.where, p.team, p.year].filter(Boolean).join(' · '))}</span></p>`;
-
 const card = p => `<a class="card" href="#project-${esc(p.id)}">${cover(p)}<div class="body">
     ${kicker(p)}<h3>${esc(p.title || 'Untitled project')}</h3>
     ${p.summary ? `<p class="sum">${esc(p.summary)}</p>` : ''}
     <span class="go">View project →</span></div></a>`;
 
 const secHTML = s => {
+  const t = s.type || s._block;
   const h = s.heading ? `<h2>${esc(s.heading)}</h2>` : '';
-  if (s.type === 'text') return `<div>${h}${String(s.body || '').split(/\n\s*\n/).filter(x => x.trim()).map(x => `<p>${esc(x.trim())}</p>`).join('')}</div>`;
-  if (s.type === 'steps') return `<div>${h}<ol class="steps">${(s.steps || []).map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ol></div>`;
-  if (s.type === 'image') { const src = safeSrc(s.src); return src ? `<figure>${h}<img src="${esc(src)}" alt="${esc(s.caption || s.heading || '')}" loading="lazy">${s.caption ? `<figcaption>${esc(s.caption)}</figcaption>` : ''}</figure>` : ''; }
-  if (s.type === 'code') {
+  if (t === 'text') return `<div>${h}${String(s.body || '').split(/\n\s*\n/).filter(x => x.trim()).map(x => `<p>${esc(x.trim())}</p>`).join('')}</div>`;
+  if (t === 'steps') return `<div>${h}<ol class="steps">${arr(s.steps).map(x => { const [a, b] = pair(x, 'title', 'detail'); return `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`; }).join('')}</ol></div>`;
+  if (t === 'image') { const src = img(s.src); return src ? `<figure>${h}<img src="${esc(src)}" alt="${esc(s.caption || s.heading || '')}" loading="lazy">${s.caption ? `<figcaption>${esc(s.caption)}</figcaption>` : ''}</figure>` : ''; }
+  if (t === 'code') {
     const lang = String(s.language || 'plaintext').toLowerCase().replace(/[^a-z0-9+#-]/g, '');
     return `<div>${h}<div class="code"><div class="bar"><span>${esc(LANGS[lang] || lang)}</span><button type="button" data-copy>Copy</button></div><pre><code class="language-${esc(lang)}">${esc(String(s.code || '').replace(/^\n+|\s+$/g, ''))}</code></pre></div>${s.caption ? `<p class="cap">${esc(s.caption)}</p>` : ''}</div>`;
   }
   return '';
 };
 
-const detailHTML = (p, isDraft) => {
-  const i = LIST.indexOf(p);
-  const prev = !isDraft && i > 0 ? LIST[i - 1] : null;
-  const next = !isDraft && i >= 0 && i < LIST.length - 1 ? LIST[i + 1] : null;
-  const link = safeUrl(p.link), specs = p.specs || [], points = p.points || [], secs = p.sections || [];
-  return `${isDraft ? `<div class="draftbar"><span>Draft preview. Nothing is saved yet.</span><a href="#add-project">Back to the form</a></div>` : ''}
-  <header class="top band"><div class="wrap"><div>
+const detailHTML = p => {
+  const i = PROJ.indexOf(p), prev = PROJ[i - 1], next = PROJ[i + 1];
+  const link = safeUrl(p.link), specs = arr(p.specs), points = arr(p.points).filter(Boolean);
+  return `<header class="top band"><div class="wrap"><div>
     <a class="back" href="#projects">← All projects</a>
     ${kicker(p)}<h1>${esc(p.title || 'Untitled project')}</h1>
     ${p.summary ? `<p class="lead">${esc(p.summary)}</p>` : ''}
     ${link ? `<a class="btn solid" href="${esc(link)}" target="_blank" rel="noopener">Open project link ↗</a>` : ''}
   </div>${cover(p)}</div></header>
-  ${specs.length ? `<section class="specs band" style="padding-block:32px" aria-label="Key figures"><div class="wrap">${specs.map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div></section>` : ''}
+  ${specs.length ? `<section class="specs band" style="padding-block:32px" aria-label="Key figures"><div class="wrap">${specs.map(x => { const [v, l] = pair(x, 'value', 'label'); return `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`; }).join('')}</div></section>` : ''}
   <section class="dbody band"><div class="wrap">
     ${points.length ? `<div><h2>What I did</h2><ul class="did">${points.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}
-    ${secs.map(secHTML).join('')}
-    ${isOwner && !isDraft ? `<div class="hint"><b>Only you can see this box.</b> Add plots, code, circuit schematics and photos to this page: use the + Add a project form to write the sections, then paste them into this project's <code>sections</code> in projects.js and upload the images to its projects folder.</div>` : ''}
+    ${arr(p.sections).map(secHTML).join('')}
     ${prev || next ? `<nav class="pn" aria-label="More projects">${prev ? `<a href="#project-${esc(prev.id)}"><span>← Previous project</span><b>${esc(prev.title)}</b></a>` : ''}${next ? `<a class="next" href="#project-${esc(next.id)}"><span>Next project →</span><b>${esc(next.title)}</b></a>` : ''}</nav>` : ''}
   </div></section>`;
 };
 
-/* ---- home grid ---- */
-const grid = document.getElementById('grid');
-grid.innerHTML = !PROJ ? '<p class="empty">The project list didn\'t load. If you just edited projects.js, check that edit for a missing comma, quote or bracket.</p>'
-  : PROJ.length ? PROJ.map(card).join('') : '<p class="empty">Projects are on their way.</p>';
-
-/* ---- routing between the home page and project pages ---- */
-const home = document.getElementById('home');
-const detail = document.getElementById('detail');
-const add = document.getElementById('add');
-const addBtn = document.getElementById('addBtn');
-const highlight = () => {
-  if (!window.hljs) return;
-  detail.querySelectorAll('pre code').forEach(el => {
-    const l = (el.className.match(/language-(\S+)/) || [])[1];
-    if (l && hljs.getLanguage(l)) try { hljs.highlightElement(el); } catch {}
-  });
-};
-const LIST = PROJ || [];
-const findProject = h => h === 'project-draft' && draft ? [draft, true] : h.startsWith('project-') ? [LIST.find(x => x.id === h.slice(8)), false] : [null, false];
-const showProject = (p, isDraft, scroll) => {
-  home.hidden = true; detail.hidden = false;
-  detail.innerHTML = detailHTML(p, isDraft); highlight();
-  document.title = `${p.title || 'Project'} · Vinuth Gamage`;
-  if (scroll) window.scrollTo(0, 0);
-};
+/* ---------- routing between the home page and project pages ---------- */
+const home = $('home'), detail = $('detail');
 const route = () => {
   const h = decodeURIComponent(location.hash.slice(1));
-  if (h === 'add-project') { addBtn.hidden = false; if (home.hidden) { home.hidden = false; detail.hidden = true; } openAdd(); return; }
-  add.classList.remove('open');
-  const [p, isDraft] = findProject(h);
-  if (p) { showProject(p, isDraft, true); return; }
+  const p = h.startsWith('project-') ? PROJ.find(x => x.id === h.slice(8)) : null;
+  if (p) {
+    home.hidden = true; detail.hidden = false;
+    detail.innerHTML = detailHTML(p);
+    if (window.hljs) detail.querySelectorAll('pre code').forEach(el => {
+      const l = (el.className.match(/language-(\S+)/) || [])[1];
+      if (l && hljs.getLanguage(l)) try { hljs.highlightElement(el); } catch {}
+    });
+    document.title = `${p.title || 'Project'} · ${BASE_TITLE.replace(/ portfolio$/, '')}`;
+    window.scrollTo(0, 0);
+    return;
+  }
   const wasHidden = home.hidden;
   home.hidden = false; detail.hidden = true; document.title = BASE_TITLE;
   const el = h && document.getElementById(h);
@@ -529,115 +381,23 @@ detail.addEventListener('click', async e => {
   catch { b.textContent = 'Select to copy'; }
   setTimeout(() => b.textContent = 'Copy', 1800);
 });
-
-/* ---- project builder ---- */
-const form = document.getElementById('form');
-const secs = document.getElementById('secs');
-const preview = document.getElementById('preview');
-const codeOut = document.getElementById('code');
-const status = document.getElementById('status');
-let coverData = '', coverName = '';
-const LANG_OPTS = Object.entries(LANGS).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
-const SEC = {
-  image: ['Plot, schematic or photo', `<label>Heading<input data-k="heading" placeholder="Circuit schematic"></label><label>Image file<input type="file" data-k="file" accept="image/png,image/jpeg,image/webp,image/gif"></label><label>Caption <small>optional</small><input data-k="caption" placeholder="Full schematic, drawn in KiCad"></label>`],
-  code: ['Code', `<label>Heading<input data-k="heading" placeholder="Moving-average filter"></label><label>Language<select data-k="language">${LANG_OPTS}</select></label><label>Code<textarea class="mono" data-k="code" spellcheck="false" placeholder="Paste your code here"></textarea></label><label>Caption <small>optional</small><input data-k="caption"></label>`],
-  steps: ['Steps diagram', `<label>Heading<input data-k="heading" placeholder="Signal chain"></label><label>Steps <small>one per line: title | detail</small><textarea data-k="steps" placeholder="Sense | IR sensors read the line&#10;Decide | PID loop on the STM32&#10;Drive | PWM to the motor driver"></textarea></label>`],
-  text: ['Text', `<label>Heading<input data-k="heading" placeholder="What I learned"></label><label>Text <small>leave a blank line between paragraphs</small><textarea data-k="body"></textarea></label>`]
-};
-document.getElementById('secbtns').addEventListener('click', e => {
-  const b = e.target.closest('[data-add]'); if (!b) return;
-  const t = b.dataset.add, fs = document.createElement('fieldset');
-  fs.dataset.type = t;
-  fs.innerHTML = `<legend>${SEC[t][0]}</legend><button type="button" class="rm">Remove</button>${SEC[t][1]}`;
-  secs.appendChild(fs); fs.querySelector('input,textarea').focus(); update();
-});
-secs.addEventListener('click', e => { if (e.target.closest('.rm')) { e.target.closest('fieldset').remove(); update(); } });
-const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
-const pairs = s => lines(s).map(l => { const [a, ...b] = l.split('|'); return [a.trim(), b.join('|').trim()]; });
-const fileName = n => String(n || '').replace(/[\\/"']/g, '');
-const read = forPreview => {
-  const v = id => document.getElementById(id).value.trim();
-  const id = slug(v('f-title')) || 'new-project';
-  const dir = `projects/${id}/`;
-  const sections = [...secs.children].map(fs => {
-    const g = k => { const el = fs.querySelector(`[data-k="${k}"]`); return el ? el.value : ''; };
-    const t = fs.dataset.type, heading = g('heading').trim();
-    if (t === 'text') return { type: t, heading, body: g('body').trim() };
-    if (t === 'steps') return { type: t, heading, steps: pairs(g('steps')) };
-    if (t === 'image') return { type: t, heading, src: forPreview ? (fs._data || '') : (fs._name ? dir + fs._name : dir + 'image.png'), caption: g('caption').trim() };
-    if (t === 'code') return { type: t, heading, language: g('language'), caption: g('caption').trim(), code: g('code') };
-  });
-  return {
-    id, title: v('f-title'), unit: v('f-unit'), where: v('f-where'), team: v('f-team'), year: v('f-year'),
-    summary: v('f-summary'), cover: v('f-cover'),
-    image: forPreview ? coverData : (coverName ? dir + coverName : ''),
-    link: safeUrl(v('f-link')), specs: pairs(v('f-specs')), points: lines(v('f-points')), sections
-  };
-};
-const block = p => {
-  const q = s => JSON.stringify(s);
-  const tl = s => '`' + String(s).replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${') + '`';
-  const pr = ([a, b]) => `[${q(a)}, ${q(b)}]`;
-  const sec = s => {
-    if (s.type === 'text') return `      { type: "text", heading: ${q(s.heading)}, body: ${q(s.body)} }`;
-    if (s.type === 'steps') return `      { type: "steps", heading: ${q(s.heading)}, steps: [\n${s.steps.map(x => '        ' + pr(x)).join(',\n')}\n      ] }`;
-    if (s.type === 'image') return `      { type: "image", heading: ${q(s.heading)}, src: ${q(s.src)}, caption: ${q(s.caption)} }`;
-    return `      { type: "code", heading: ${q(s.heading)}, language: ${q(s.language)}, caption: ${q(s.caption)}, code: ${tl(s.code)} }`;
-  };
-  const list = (a, f) => a.length ? `[\n${a.map(f).join(',\n')}\n    ]` : '[]';
-  return `  {\n    id: ${q(p.id)},\n    title: ${q(p.title)},\n    unit: ${q(p.unit)},\n    where: ${q(p.where)},\n    team: ${q(p.team)},\n    year: ${q(p.year)},\n    summary: ${q(p.summary)},\n    cover: ${q(p.cover)},\n    image: ${q(p.image)},\n    link: ${q(p.link)},\n    specs: ${list(p.specs, x => '      ' + pr(x))},\n    points: ${list(p.points, x => '      ' + q(x))},\n    sections: ${list(p.sections, sec)}\n  },`;
-};
-const update = () => {
-  draft = read(true);
-  preview.innerHTML = card(draft);
-  codeOut.textContent = block(read(false));
-  document.getElementById('idHint').textContent = draft.id;
-  const names = [coverName, ...[...secs.children].map(fs => fs._name)].filter(Boolean);
-  document.getElementById('files').textContent = names.length ? 'Images to upload there: ' + names.join(', ') : '';
-};
-form.addEventListener('input', update);
-form.addEventListener('submit', e => e.preventDefault());
-form.addEventListener('change', e => {
-  const inp = e.target; if (inp.type !== 'file') return;
-  const f = inp.files[0], fs = inp.closest('fieldset');
-  const set = (data, name) => { if (fs) { fs._data = data; fs._name = name; } else { coverData = data; coverName = name; } update(); };
-  if (!f) return set('', '');
-  const r = new FileReader();
-  r.onload = () => set(r.result, fileName(f.name));
-  r.readAsDataURL(f);
-});
-const openAdd = () => { add.classList.add('open'); update(); document.getElementById('f-title').focus(); };
-const closeAdd = () => { add.classList.remove('open'); if (location.hash === '#add-project') location.hash = '#projects'; };
-addBtn.addEventListener('click', () => { location.hash === '#add-project' ? openAdd() : (location.hash = '#add-project'); });
-document.getElementById('close').addEventListener('click', closeAdd);
-add.addEventListener('click', e => { if (e.target === add) closeAdd(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && add.classList.contains('open')) closeAdd(); });
-document.getElementById('pagePrev').addEventListener('click', () => { update(); location.hash = '#project-draft'; });
-document.getElementById('copy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(codeOut.textContent); status.textContent = 'Copied. Paste it into your project list.'; }
-  catch { status.textContent = 'Copy was blocked here: select the block and copy it by hand.'; }
-});
-
 window.addEventListener('hashchange', route);
-route();
 
-/* the owner (you, on claude.ai) sees the Add button and a tip on project pages */
-(async () => {
-  try {
-    const user = await window.claude?.use?.('user');
-    if (user && await user.isOwner()) {
-      isOwner = true; addBtn.hidden = false;
-      const [p, isDraft] = findProject(decodeURIComponent(location.hash.slice(1)));
-      if (p && !detail.hidden) showProject(p, isDraft, false);
-    }
-  } catch {}
-})();
-
-/* ---- copy email ---- */
-document.getElementById('copyEmail').addEventListener('click', async () => {
-  const m = document.getElementById('copyEmailMsg');
-  try { await navigator.clipboard.writeText('vinuthgamage@gmail.com'); m.textContent = 'Copied'; }
-  catch { m.textContent = 'vinuthgamage@gmail.com'; }
+/* ---------- load the content files ---------- */
+const load = f => fetch(f, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
+const oops = msg => { $('oops').hidden = false; $('oops').textContent = msg; };
+Promise.allSettled([load('content/profile.json'), load('content/projects.json')]).then(([pr, pj]) => {
+  if (pr.status === 'fulfilled') renderProfile(pr.value || {});
+  else oops("Couldn't load content/profile.json.");
+  if (pj.status === 'fulfilled') {
+    PROJ = arr(pj.value).filter(p => p && p.id);
+    $('grid').innerHTML = PROJ.length ? PROJ.map(card).join('') : '<p class="empty">Projects are on their way.</p>';
+  } else {
+    $('grid').innerHTML = '<p class="empty">The projects couldn\'t load.</p>';
+    oops("Couldn't load content/projects.json.");
+  }
+  if (location.protocol === 'file:') oops('Opened straight from your computer, browsers block the content files. View the site on GitHub Pages instead.');
+  route();
 });
 }
 </script>

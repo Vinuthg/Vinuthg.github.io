@@ -1,106 +1,87 @@
 # Vinuth Gamage portfolio
 
-Your portfolio site. It's three things:
+Live site: https://vinuthg.github.io
+Admin panel: https://app.pagescms.org (sign in with GitHub)
 
-| File | What it is | Do you edit it? |
-|---|---|---|
-| `index.html` | The whole site: design, About, Experience, Skills, Contact | Only to change those sections |
-| `projects.js` | Your list of projects | Yes, this is where projects go |
-| `projects/` | One folder per project, holding its plots, schematics and photos | Yes, upload images here |
+## What's in here
 
----
+| File or folder | What it is |
+|---|---|
+| `index.html` | The site's design. You don't need to edit it. |
+| `content/profile.json` | Your intro, experience, education, skills, leadership and contact details |
+| `content/projects.json` | Your projects and everything on their pages |
+| `media/` | Images you upload in the admin panel (plots, schematics, photos) |
+| `.pages.yml` | Settings that tell the admin panel which forms to show |
 
-## Part 1: Put it online (once, about 10 minutes)
-
-The site is hosted free on **GitHub Pages**. You'll end up with an address like
-`https://vinuthgamage.github.io`.
-
-1. **Make a GitHub account** at https://github.com/signup if you don't have one.
-   Your username becomes your web address, so pick something professional
-   (for example `vinuthgamage`).
-2. **Create the repository.** Click **+** (top right) → **New repository**.
-   - Repository name: exactly `YOUR-USERNAME.github.io`
-     (e.g. `vinuthgamage.github.io`)
-   - Set it to **Public**
-   - Click **Create repository**
-3. **Upload the site.** On the new, empty repository page, click
-   **uploading an existing file**. Unzip the portfolio on your computer, select
-   everything inside the folder (`index.html`, `projects.js`, `README.md`,
-   and the `projects` folder) and drag it all into the browser.
-   Click **Commit changes**.
-4. **Turn on Pages.** Go to **Settings** → **Pages**. Under *Build and
-   deployment*, set Source to **Deploy from a branch**, Branch to **main** and
-   folder to **/ (root)**, then click **Save**.
-   (For a `username.github.io` repository this is often already on.)
-5. **Wait a minute or two**, then open `https://YOUR-USERNAME.github.io`.
-   That's the link to put on your CV, LinkedIn and job applications.
+You edit `content/` and `media/` through the admin panel, never by hand.
 
 ---
 
-## Part 2: Add a new project (each time)
+## One-time setup: switch to the admin panel
 
-### Step A: Write the project with the form
+### 1. Upload the new files
+1. Unzip this folder on your computer.
+2. Go to https://github.com/Vinuthg/Vinuthg.github.io
+3. Click **Add file → Upload files**.
+4. Open the unzipped folder, press **Ctrl+A** to select everything
+   (`index.html`, `.pages.yml`, `README.md`, the `content` folder and the
+   `media` folder) and drag it onto the GitHub page.
+5. Click **Commit changes**.
+6. Check the file list on the repository page shows **`.pages.yml`**.
+   If it's missing (some computers hide files starting with a dot):
+   click **Add file → Create new file**, type `.pages.yml` as the name,
+   open `.pages.yml` from the folder in Notepad, copy everything into the
+   GitHub editor, and click **Commit changes**.
 
-1. Open your site with `#add-project` on the end:
-   `https://YOUR-USERNAME.github.io/#add-project`
-   (Bookmark it. Visitors never see this form unless they type that address.)
-2. Fill in the project name, unit, summary, key figures and what you did.
-3. Add sections with the buttons:
-   - **+ Plot, schematic or photo**: pick the image file from your computer
-   - **+ Code**: paste your code and choose the language
-   - **+ Steps diagram**: one step per line, written as `Title | detail`
-   - **+ Text**: paragraphs, with a blank line between them
-4. Press **Preview the full page** to see exactly how it will look.
-   **Back to the form** returns you to it. Nothing is lost.
-5. Press **Copy block**. Under the block, the form also tells you the
-   folder name (e.g. `projects/line-following-robot/`) and which image files
-   go in it.
+### 2. Remove the old files (optional, but tidier)
+`projects.js` and the old `projects` folder are no longer used.
+Click `projects.js` → the **⋯** menu (top right) → **Delete file** →
+**Commit changes**. Do the same for `projects/put-project-images-here.txt`
+(the folder disappears once it's empty).
 
-### Step B: Paste it into projects.js
+### 3. Connect the admin panel
+1. Go to **https://app.pagescms.org** and click **Sign in with GitHub**.
+2. Approve the access GitHub asks for. If it asks which repositories Pages CMS
+   may use, choose **Vinuthg.github.io** (or "All repositories").
+3. Pick **Vinuthg/Vinuthg.github.io** from the list.
+4. You'll see **Projects**, **Profile and CV** and **Media** in the sidebar.
 
-1. On GitHub, open your repository → click `projects.js` → click the
-   **pencil icon** (Edit).
-2. Find the line `const PROJECTS = [` and paste the block on the **next line**.
-   (Projects show in list order, so the top one appears first.)
-3. Click **Commit changes**.
-
-### Step C: Upload the images
-
-1. On your computer, make a folder called `projects`. Inside it, make a folder
-   with the exact name the form showed (e.g. `line-following-robot`) and put the
-   images in it, keeping the same file names you picked in the form.
-2. On GitHub, go to your repository's home page → **Add file** →
-   **Upload files** → drag your `projects` folder in → **Commit changes**.
-   GitHub merges it into the existing `projects` folder.
-
-Wait about a minute and refresh your site. Done.
+Bookmark the admin panel. That's it.
 
 ---
 
-## Editing or removing a project
+## Everyday use
 
-Open `projects.js` with the pencil icon. Each project is one `{ ... },` block.
-Change the words, reorder the blocks, or delete a whole block from `{` to `},`.
+### Add a project
+1. Open the admin panel → **Projects**.
+2. Click **Add an entry** (or the **+** under the last project).
+   New projects go to the bottom; drag one to the top if you want it first.
+3. Fill in the name, a **web name** (lowercase-with-hyphens, e.g.
+   `line-following-robot`, different for each project), unit, year, summary
+   and card drawing.
+4. **Key figures**: add the big numbers, e.g. `44.1 kHz` / `ADC sample rate`.
+5. **Project page sections**: click **Add** and choose:
+   - **Plot, schematic or photo**: click the image box and upload from your
+     computer
+   - **Code**: pick the language and paste your code
+   - **Steps diagram**: add a row for each step
+   - **Text**: paragraphs, with a blank line between them
+   Drag sections to change their order.
+6. Click **Save**. Your site updates about a minute later
+   (refresh with Ctrl+F5).
 
-To add a section to an existing project, use the form to write just that
-section, then copy only its `{ type: ... }` line(s) into that project's
-`sections: [ ... ]` list, with a comma between sections.
+### Edit your profile, experience, skills or contact
+Admin panel → **Profile and CV** → change anything → **Save**.
 
-## If the projects disappear
+### Remove something
+Every list item has a delete (bin) button. Click it, then **Save**.
 
-The Projects area will say *"The project list didn't load"*. That means the last
-edit to `projects.js` has a typo, usually a missing comma between blocks or a
-missing quote mark. Open the file's **History** on GitHub to see what changed,
-fix it, and commit again.
+---
 
-## Trying changes on your own computer first
-
-Double-click `index.html` to open the site in your browser straight from the
-folder. Project images work too, as long as they're in the right
-`projects/<id>/` folder.
-
-## Changing the rest of the site
-
-About, Experience, Skills, Leadership and Contact are plain text in `index.html`.
-Use the pencil icon, search (Ctrl+F) for the words you want to change, edit them,
-and commit.
+## Good to know
+- Every Save is recorded on GitHub. To undo, open the file
+  (`content/projects.json` or `content/profile.json`) on GitHub → **History**.
+- Keep images under about 1 MB so pages load quickly. Screenshots of plots
+  and schematics saved as PNG look sharpest.
+- Opening `index.html` by double-clicking it on your computer shows an error,
+  because browsers block the content files that way. Always check the live site.

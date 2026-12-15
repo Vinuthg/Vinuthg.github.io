@@ -1,0 +1,198 @@
+# Admin panel settings for Pages CMS (https://app.pagescms.org).
+# This tells the panel which files hold your content and what form to show.
+# You don't need to edit this unless you want to add new kinds of fields.
+
+media:
+  input: media
+  output: /media
+  categories: [image]
+
+content:
+  # ---------------------------------------------------------------- projects
+  - name: projects
+    label: Projects
+    type: file
+    path: content/projects.json
+    list: true
+    fields:
+      - name: title
+        label: Project name
+        type: string
+        required: true
+      - name: id
+        label: Web name
+        type: string
+        required: true
+        description: "Short, lowercase, words joined with hyphens, e.g. `line-following-robot`. It becomes the project's link: yoursite/#project-line-following-robot. Must be different for every project."
+      - name: unit
+        label: Unit code
+        type: string
+        description: "Optional, e.g. ECE3091"
+      - name: where
+        label: Where
+        type: string
+        default: Monash University
+      - name: team
+        label: Type
+        type: select
+        default: Team project
+        options:
+          values: [Team project, Individual project, Personal project, Hackathon, Internship]
+      - name: year
+        label: Year
+        type: string
+      - name: summary
+        label: One-line summary
+        type: text
+        description: "Shown on the project card and at the top of the project page."
+      - name: cover
+        label: Card drawing
+        type: select
+        default: chip
+        description: "Used when there's no cover photo."
+        options:
+          values:
+            - { value: chip, label: Chip }
+            - { value: wave, label: Waveform }
+            - { value: power, label: Power }
+            - { value: signal, label: Signal }
+            - { value: robot, label: Robot }
+            - { value: code, label: Code }
+      - name: image
+        label: Cover photo
+        type: image
+        description: "Optional. Replaces the card drawing. A wide photo works best."
+      - name: link
+        label: Link
+        type: string
+        description: "Optional: GitHub repo, video or report. Must start with https://"
+      - name: specs
+        label: Key figures
+        type: object
+        list: true
+        description: "The big numbers at the top of the project page, e.g. 44.1 kHz / ADC sample rate."
+        fields:
+          - { name: value, label: Figure, type: string }
+          - { name: label, label: What it is, type: string }
+      - name: points
+        label: What I did
+        type: string
+        list: true
+        description: "Optional. One sentence per item."
+      - name: sections
+        label: Project page sections
+        type: block
+        list: true
+        blockKey: type
+        description: "Add plots, schematics, photos, code, step diagrams and text. They show in this order; drag to reorder."
+        blocks:
+          - name: image
+            label: Plot, schematic or photo
+            fields:
+              - { name: heading, label: Heading, type: string }
+              - { name: src, label: Image, type: image }
+              - { name: caption, label: Caption, type: string }
+          - name: code
+            label: Code
+            fields:
+              - { name: heading, label: Heading, type: string }
+              - name: language
+                label: Language
+                type: select
+                default: c
+                options:
+                  values:
+                    - { value: c, label: C }
+                    - { value: cpp, label: C++ }
+                    - { value: python, label: Python }
+                    - { value: matlab, label: MATLAB }
+                    - { value: verilog, label: Verilog }
+                    - { value: vhdl, label: VHDL }
+                    - { value: javascript, label: JavaScript }
+                    - { value: bash, label: Shell }
+                    - { value: plaintext, label: Plain text }
+              - { name: code, label: Code, type: text, description: "Paste your code. Indentation is kept." }
+              - { name: caption, label: Caption, type: string }
+          - name: steps
+            label: Steps diagram
+            fields:
+              - { name: heading, label: Heading, type: string }
+              - name: steps
+                label: Steps
+                type: object
+                list: true
+                fields:
+                  - { name: title, label: Step, type: string }
+                  - { name: detail, label: Detail, type: text }
+          - name: text
+            label: Text
+            fields:
+              - { name: heading, label: Heading, type: string }
+              - { name: body, label: Text, type: text, description: "Leave a blank line between paragraphs." }
+
+  # ---------------------------------------------------------------- profile
+  - name: profile
+    label: Profile and CV
+    type: file
+    path: content/profile.json
+    fields:
+      - { name: name, label: Your name, type: string, required: true }
+      - { name: role, label: Line above your name, type: string }
+      - { name: intro, label: Intro paragraph, type: text }
+      - name: facts
+        label: Small facts under the intro
+        type: string
+        list: true
+        description: "e.g. Melbourne, VIC / Open to internships"
+      - name: education
+        label: Education
+        type: object
+        fields:
+          - { name: degree, label: Degree, type: string }
+          - { name: field, label: Field of study, type: string }
+          - { name: school, label: University and campus, type: string }
+          - { name: dates, label: Dates, type: string }
+      - name: experience
+        label: Work experience
+        type: object
+        list: true
+        description: "Newest first."
+        fields:
+          - { name: title, label: Job title, type: string }
+          - { name: org, label: Company, type: string }
+          - { name: place, label: Location, type: string }
+          - { name: dates, label: Dates, type: string }
+          - { name: points, label: What you did, type: string, list: true }
+      - name: tools
+        label: Software and tools
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Tool, type: string }
+          - { name: detail, label: Short description, type: string }
+      - name: strengths
+        label: How I work
+        type: object
+        list: true
+        fields:
+          - { name: name, label: Strength, type: string }
+          - { name: highlight, label: Highlight in coral, type: boolean }
+      - name: leadership
+        label: Leadership and activities
+        type: object
+        list: true
+        fields:
+          - { name: title, label: Role, type: string }
+          - { name: org, label: Organisation, type: string }
+          - { name: dates, label: Dates, type: string }
+          - { name: points, label: Details, type: string, list: true }
+      - name: contact
+        label: Contact section
+        type: object
+        fields:
+          - { name: heading, label: Heading, type: string }
+          - { name: text, label: Text, type: text }
+          - { name: email, label: Email, type: string }
+          - { name: linkedin, label: LinkedIn URL, type: string }
+          - { name: linkedin_label, label: LinkedIn link text, type: string }
+      - { name: footer, label: Footer note, type: string }
