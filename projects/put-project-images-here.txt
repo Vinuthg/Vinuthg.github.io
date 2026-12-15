@@ -1,0 +1,2 @@
+Each project gets its own folder in here, named after its id in projects.js
+(for example projects/audio-capture/). Put that project's plots, schematics and photos inside.
