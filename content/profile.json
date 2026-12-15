@@ -3,5 +3,10 @@
   "intro": "Hi",
   "education": {
     "degree": "Monasj"
-  }
+  },
+  "experience": [
+    {
+      "title": "Coles "
+    }
+  ]
 }
