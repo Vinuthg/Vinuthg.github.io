@@ -1,4 +1,7 @@
 {
   "name": "Vinuth Gamage",
-  "intro": "Hi"
+  "intro": "Hi",
+  "education": {
+    "degree": "Monasj"
+  }
 }
